@@ -61,5 +61,8 @@ function xmldb_local_slow_queries_upgrade(int $oldversion): bool {
 
     mdl_index_helper::ensure_index('course_completion_crit_compl', ['criteriaid', 'userid']);
 
+    // MDL-90948.
+    mdl_index_helper::mtrace_tracker_issue("MDL-90948", "Improve the scalability of activity-based course completion criteria processing");
+
     return true;
 }
