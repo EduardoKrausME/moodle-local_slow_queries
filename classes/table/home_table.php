@@ -35,7 +35,7 @@ use moodle_url;
 use stdClass;
 use table_sql;
 
-defined("MOODLE_INTERNAL") || die();
+defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once("{$CFG->libdir}/tablelib.php");
