@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Orientações sobre os dados acessíveis pelo plugin.">
+    <title>Privacidade · Moodle Slow Queries</title>
+    <link rel="icon" href="../favicon.svg">
+    <script src="../theme-init.js"></script>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="index.html#recursos">Recursos</a><a href="guia/instalacao.html">Instalação</a><a href="guia/indices.html">Índices</a><a href="guia/index.html">Guias técnicos</a><a href="guia/mcp.html">MCP</a></nav>
+    <div class="header-actions"><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="index.html">← Página inicial</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Privacidade e tratamento de dados</h1><p>Orientações para administrar registros de consultas lentas.</p></div></section><div class="shell detail-layout doc-layout"><article class="prose doc-prose"><h2 id="dados">Dados no Moodle</h2><p>O plugin consulta os registros existentes em <code>{log_queries}</code> e mantém comentários de investigação associados ao texto SQL na tabela <code>{local_slow_queries_comments}</code>. Também mantém configurações de controle de índices. Embora o provedor de privacidade atual declare ausência de dados pessoais próprios, SQL, parâmetros e comentários podem conter dados pessoais ou segredos; trate-os como informações sensíveis.</p><h2 id="acesso">Acesso e integrações</h2><p>O relatório exige a capacidade administrativa <code>moodle/site:config</code>. A integração MCP é opcional, requer conexão autorizada e limita a exposição de SQL e parâmetros por padrão. O administrador deve revisar o conteúdo antes de enviá-lo para serviços externos e observar a política de privacidade desses serviços.</p><h2 id="retencao">Retenção e responsabilidade</h2><p>Gerencie o registro nativo de consultas conforme sua política de retenção e as obrigações aplicáveis. Não inclua dados pessoais ou credenciais nos comentários. Este site estático de documentação não recebe os logs do Moodle; o seletor de tema armazena a preferência de exibição localmente no navegador.</p></article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#dados">Dados no Moodle</a><a href="#acesso">Acesso e integrações</a><a href="#retencao">Retenção</a></nav><h3>Mais documentação</h3><nav class="doc-side-links"><a href="guia/mcp.html">MCP</a><a href="guia/diagnostico.html">Diagnóstico</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../script.js"></script>
+</body>
+</html>
