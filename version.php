@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-$plugin->version = 2026121000;
-$plugin->release = '1.1.15';
+$plugin->version = 2026121100;
+$plugin->release = '1.1.16';
 $plugin->component = "local_slow_queries";
 $plugin->requires = 2022041900;
 $plugin->maturity = MATURITY_STABLE;
