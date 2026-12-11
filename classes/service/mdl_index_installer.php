@@ -39,36 +39,20 @@ class mdl_index_installer {
      */
     public static function execute(): void {
         // MDL-87790.
-        self::execute_issue(
-            "MDL-87790",
-            get_string("index_tracker_mdl_87790", "local_slow_queries"),
-            "page",
-            ["timemodified"]
-        );
+        $context = get_string("index_tracker_mdl_87790", "local_slow_queries");
+        self::execute_issue("MDL-87790", $context, "page", ["timemodified"]);
 
         // MDL-87788.
-        self::execute_issue(
-            "MDL-87788",
-            get_string("index_tracker_mdl_87788", "local_slow_queries"),
-            "course_completions",
-            ["reaggregate", "timecompleted", "course", "userid"]
-        );
+        $context = get_string("index_tracker_mdl_87788", "local_slow_queries");
+        self::execute_issue("MDL-87788", $context, "course_completions", ["reaggregate", "timecompleted", "course", "userid"]);
 
         // MDL-87650.
-        self::execute_issue(
-            "MDL-87650",
-            get_string("index_tracker_mdl_87650", "local_slow_queries"),
-            "logstore_standard_log",
-            ["anonymous", "userid"]
-        );
+        $context = get_string("index_tracker_mdl_87650", "local_slow_queries");
+        self::execute_issue("MDL-87650", $context, "logstore_standard_log", ["anonymous", "userid"]);
 
         // MDL-87652.
-        self::execute_issue(
-            "MDL-87652",
-            get_string("index_tracker_mdl_87652", "local_slow_queries"),
-            "role_assignments",
-            ["contextid", "userid"]
-        );
+        $context = get_string("index_tracker_mdl_87652", "local_slow_queries");
+        self::execute_issue("MDL-87652", $context, "role_assignments", ["contextid", "userid"]);
 
         mdl_index_helper::ensure_index("grade_grades", ["itemid", "userid", "finalgrade"]);
 
@@ -80,16 +64,12 @@ class mdl_index_installer {
         mdl_index_helper::ensure_index("course_completion_crit_compl", ["criteriaid", "userid"]);
 
         // MDL-90948.
-        self::execute_issue(
-            "MDL-90948",
-            get_string("index_tracker_mdl_90948", "local_slow_queries")
-        );
+        $context = get_string("index_tracker_mdl_90948", "local_slow_queries");
+        self::execute_issue("MDL-90948", $context);
 
         // MDL-87670.
-        self::execute_issue(
-            "MDL-87670",
-            get_string("index_tracker_mdl_87670", "local_slow_queries")
-        );
+        $context = get_string("index_tracker_mdl_87670", "local_slow_queries");
+        self::execute_issue("MDL-87670", $context);
     }
 
     /**
