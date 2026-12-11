@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Seis índices discutidos para consultas envolvendo notas, papéis e critérios.">
+    <title>MDL-87652 · Consultas extremamente lentas de conclusão · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a></nav>
+    <div class="header-actions"><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Chamados do Moodle Tracker</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87652 · Aberto · seis definições presentes no plugin</span><h1>Consultas extremamente lentas de conclusão</h1><p>Seis índices discutidos para consultas envolvendo notas, papéis e critérios.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87652">Abrir chamado no Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">O problema</h2>
+<p>No relato de 13 de janeiro de 2026, a análise de <code>mysql.slow_log</code> identificou consultas do core com duração superior a 100 segundos. Uma delas cruza critérios de conclusão por nota, cursos, contextos, atribuições de papéis, itens e valores de nota e conclusões já registradas. A origem dessa consulta foi localizada na API de conclusão do Moodle.</p><div class="doc-table"><table><thead><tr><th scope="col">Tabela</th><th scope="col">Volume relatado</th></tr></thead><tbody><tr><td>role_assignments</td><td>Mais de 581 mil registros</td></tr>
+<tr><td>grade_grades</td><td>Mais de 6 milhões</td></tr>
+<tr><td>grade_items</td><td>Mais de 16 mil</td></tr>
+<tr><td>course_completion_crit_compl</td><td>Mais de 481 mil</td></tr></tbody></table></div>
+<h2 id="indices">Índices propostos e implementados</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Tabela</th><th scope="col">Colunas (em ordem)</th><th scope="col">Controle no código</th></tr></thead><tbody><tr><td><code>role_assignments</code></td><td><code>contextid, userid</code></td><td>MDL-87652 e índice</td></tr>
+<tr><td><code>grade_grades</code></td><td><code>itemid, userid, finalgrade</code></td><td>Índice individual</td></tr>
+<tr><td><code>grade_items</code></td><td><code>courseid, itemtype</code></td><td>Índice individual</td></tr>
+<tr><td><code>grade_items</code></td><td><code>courseid, timemodified</code></td><td>Índice individual</td></tr>
+<tr><td><code>course_completion_criteria</code></td><td><code>criteriatype, course</code></td><td>Índice individual</td></tr>
+<tr><td><code>course_completion_crit_compl</code></td><td><code>criteriaid, userid</code></td><td>Índice individual</td></tr></tbody></table></div><p>As seis definições constam da proposta original. No código, apenas <code>role_assignments(contextid, userid)</code> é executado dentro do bloco que registra <code>mdl_87652</code>; os demais continuam independentes e têm proteção contra recriação pelo próprio histórico de índices.</p>
+<h2 id="resultado">Resultado observado</h2>
+<p>O autor relatou que, depois de criar os índices e realizar pequenos ajustes nas consultas, execuções anteriormente superiores a 100 segundos passaram a ficar abaixo de 10 segundos. Não é possível atribuir todo esse ganho isoladamente a cada índice, porque houve mudanças simultâneas.</p>
+<h2 id="validacao">Custos e validação</h2>
+<p>Compare índices existentes, planos e custo de escrita. Em PostgreSQL, incluir <code>finalgrade</code> pode impedir atualizações HOT quando esse campo é alterado; uma consulta por <code>itemid</code> e <code>userid</code> pode já ser atendida por um índice existente. O índice de papéis também merece análise de redundância. Use estatísticas representativas e teste individualmente antes de remover ou manter uma definição.</p><p>Consulte a <a href="https://github.com/moodle/moodle/blob/main/public/completion/classes/api.php">API de conclusão no core</a> e o <a href="indices.html">guia de manutenção</a>.</p>
+<h2 id="fontes">Referências e acompanhamento</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87652">MDL-87652 no Moodle Tracker ↗</a>. Estado consultado em 11 de dezembro de 2026; consulte o Tracker para atualizações. Os resultados são relatos do ambiente original, não testes executados pela documentação.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Código do instalador consultado ↗</a> · <a href="indices.html">Catálogo de índices</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#problema">O problema</a><a href="#indices">Índices propostos e implementados</a><a href="#resultado">Resultado observado</a><a href="#validacao">Custos e validação</a><a href="#fontes">Referências e acompanhamento</a></nav><h3>Outros chamados</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html">Todos os índices</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

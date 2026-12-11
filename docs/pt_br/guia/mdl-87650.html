@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Motivação operacional do índice adicional na tabela de logs.">
+    <title>MDL-87650 · Desempenho dos relatórios do fórum · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a></nav>
+    <div class="header-actions"><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Chamados do Moodle Tracker</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87650 · Aberto · índice aplicado pelo plugin</span><h1>Desempenho dos relatórios do fórum</h1><p>Motivação operacional do índice adicional na tabela de logs.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87650">Abrir chamado no Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">O problema</h2>
+<p>O chamado registra um incidente grave de disponibilidade relacionado ao processamento de relatórios do fórum em uma instalação com um volume muito elevado de logs. O custo de consultar e agregar esses dados comprometeu operações do ambiente. O caso ilustra por que a importância de um índice não deve ser julgada somente por sua frequência de utilização.</p><p>O diagnóstico histórico é específico do ambiente observado e não demonstra que todos os bancos terão o mesmo comportamento de bloqueio.</p>
+<h2 id="indice">O índice aplicado</h2>
+<p>A definição disponível no código público do plugin é:</p><pre><code>mdl_index_helper::ensure_index(&quot;logstore_standard_log&quot;,
+    [&quot;anonymous&quot;, &quot;userid&quot;]);</code></pre><p>O registro do chamado é <code>mdl_87650</code>. A definição original discutida no Tracker usa as colunas na ordem inversa, <code>(userid, anonymous)</code>. Em índices compostos B-tree, a ordem das colunas é relevante, portanto o resultado relatado para uma definição não constitui benchmark da outra.</p>
+<h2 id="limites">Por que manter ou remover o índice?</h2>
+<p>O caso motivou uma medida intermediária de desempenho enquanto a solução definitiva no core é discutida. Um índice pouco utilizado pode ser operacionalmente importante, mas a tabela de logs recebe muitas escritas e cada índice adicional tem custo de armazenamento e manutenção.</p><p>Não há comprovação de que a definição atual do plugin seja a melhor em todas as instalações. Avalie seletividade, planos e impacto de escrita com o DBA. A remoção manual é respeitada pelo histórico persistente.</p>
+<h2 id="validacao">Validação responsável</h2>
+<p>Use um ambiente isolado, dados representativos e consultas autorizadas para comparar planos e tempos. Não reproduza um incidente de indisponibilidade em produção. A discussão técnica completa permanece no Tracker, respeitando as permissões de acesso ao chamado.</p>
+<h2 id="fontes">Referências e acompanhamento</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87650">MDL-87650 no Moodle Tracker ↗</a>. Estado consultado em 11 de dezembro de 2026; consulte o Tracker para atualizações. Os resultados são relatos do ambiente original, não testes executados pela documentação.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Código do instalador consultado ↗</a> · <a href="indices.html">Catálogo de índices</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#problema">O problema</a><a href="#indice">O índice aplicado</a><a href="#limites">Por que manter ou remover o índice?</a><a href="#validacao">Validação responsável</a><a href="#fontes">Referências e acompanhamento</a></nav><h3>Outros chamados</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html">Todos os índices</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>
