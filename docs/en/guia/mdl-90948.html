@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Proposed batch processing in core, without adding indexes.">
+    <title>MDL-90948 · Scalability of activity-based completion · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/mdl-90948.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html" aria-current="page">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../../pt_br/guia/mdl-90948.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../../en/guia/mdl-90948.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Moodle Tracker issues</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-90948 · Waiting for peer review · reference only in the plugin</span><h1>Scalability of activity-based completion</h1><p>Proposed batch processing in core, without adding indexes.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-90948">Open issue in Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">The problem</h2>
+<p>The report identified 3,357 slow executions of the same query over seven days. The global <code>mark_course_completions_activity_criteria()</code> routine joins seven tables to find pending completion criteria. In one investigation, an execution lasting about two minutes returned no records.</p><p>Reordering JOINs and using subqueries or EXISTS did not deliver meaningful improvements in the initial tests. The proposal changed the algorithm: find candidates before validating role assignments.</p>
+<h2 id="proposta">Proposed strategy</h2>
+<ol><li>Select eligible activity criteria, their contexts and allowed completion states.</li><li>Process criteria in smaller batches and retrieve potentially pending records.</li><li>Close the recordset before issuing additional queries, using a temporary buffer with bounded memory.</li><li>Verify roles only for candidate users and preserve existing individual processing.</li></ol><p>The strategy uses the DML API and requires no schema changes. The core patch was submitted for peer review; it is not part of this plugin's implementation.</p><p><a href="https://github.com/EduardoKrausME/moodle_MDL-90948/commit/c7508fc47e1874e75373dbe26b3e581dfc7cd17a">View the contribution to core ↗</a>.</p>
+<h2 id="benchmark">Reported benchmarks</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Strategy (second benchmark)</th><th scope="col">Time</th><th scope="col">Queries</th><th scope="col">Peak memory</th></tr></thead><tbody><tr><td>Original SQL</td><td>118.2581 s</td><td>1</td><td>14 MiB</td></tr>
+<tr><td>Roles first</td><td>18.7716 s</td><td>587</td><td>20.5 MiB</td></tr>
+<tr><td>Candidates first</td><td>12.5710 s</td><td>105</td><td>14 MiB</td></tr></tbody></table></div><p>The first benchmark compared 125.3881 s with 21.3007 s. In the third benchmark, increasing the batch from 50 to 500 criteria reduced the query count from 105 to 48, but increased execution time from 12.5710 to 16.0524 s. User/context associations checked dropped from 1,398,878 to 90 in the second benchmark.</p><p>Based on the 3,357 weekly executions, the author projected a cumulative saving of about 98.55 hours per week. This is a projection of execution duration, not a measurement of CPU consumption. The compared results returned zero final records.</p>
+<h2 id="plugin">What the plugin does</h2>
+<p><code>local_slow_queries</code> records and displays the <code>mdl_90948</code> reference once. It does not replace the core API, implement batch processing or create a specific index for this issue.</p>
+<h2 id="validacao">Required validation</h2>
+<p>The approximately 90% improvement was observed in the reported tests. Functional equivalence still needs to be demonstrated with genuinely pending criteria, passing-grade requirements, multiple roles, concurrency and different databases. Follow the official status in Tracker.</p>
+<h2 id="fontes">References and follow-up</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-90948">MDL-90948 in Moodle Tracker ↗</a>. Status checked December 11, 2026; consult Tracker for updates. Results are reports from the original environment, not tests performed for this documentation.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Reviewed installer source ↗</a> · <a href="indices.html">Index catalog</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#problema">The problem</a><a href="#proposta">Proposed strategy</a><a href="#benchmark">Reported benchmarks</a><a href="#plugin">What the plugin does</a><a href="#validacao">Required validation</a><a href="#fontes">References and follow-up</a></nav><h3>Other issues</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html">All indexes</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

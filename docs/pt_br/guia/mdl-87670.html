@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Investigação sobre contagem de respostas e custo de ordenação.">
+    <title>MDL-87670 · Ordenação de discussões do fórum · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="en" href="../../en/guia/mdl-87670.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html" aria-current="page">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html#chamados">Todos os chamados →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Idiomas"><a class="language-flag-link active" href="../../pt_br/guia/mdl-87670.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)" aria-current="page"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link" href="../../en/guia/mdl-87670.html" hreflang="en" lang="en" aria-label="English" title="English"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Chamados do Moodle Tracker</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87670 · Encerrado como duplicado · somente referência no plugin</span><h1>Ordenação de discussões do fórum</h1><p>Investigação sobre contagem de respostas e custo de ordenação.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87670">Abrir chamado no Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">O problema</h2>
+<p>O chamado, registrado em 14 de janeiro de 2026, relata consultas de listagem de discussões com duração superior a 6 segundos, originadas de <code>mod/forum/classes/local/vaults/discussion_list.php</code>. A ordenação por número de respostas exige agregações de mensagens antes de selecionar as discussões, e o relato também identifica uma chave de ordenação de favoritos redundante dentro do subconjunto de favoritos.</p>
+<h2 id="proposta">Alternativas propostas</h2>
+<p>Uma alternativa seria manter uma contagem de respostas por discussão, atualizada de forma consistente durante operações de criação e exclusão, com reconciliação quando necessária. Outra seria limitar a agregação ao fórum consultado e simplificar a ordenação.</p><p>Ambas exigem validação de equivalência com as regras de grupos, visibilidade temporal, favoritos, paginação e contagem de mensagens. Uma contagem persistida exigiria atenção adicional a concorrência e consistência.</p>
+<h2 id="resultado">Resultado observado</h2>
+<p>O autor relatou 0,0140 s para uma consulta reestruturada. A versão SQL apresentada no chamado não reproduz explicitamente a cláusula LIMIT do exemplo original; portanto, a comparação é exploratória e não comprova equivalência de paginação ou desempenho universal.</p>
+<h2 id="estado">Estado no Tracker e no plugin</h2>
+<p>O chamado foi encerrado como duplicado de <a href="https://moodle.atlassian.net/browse/MDL-83936">MDL-83936 — ordenação de discussões por número de respostas</a>. O encerramento não equivale à confirmação de uma correção incorporada ao core. Acompanhe o chamado principal.</p><p>O plugin apenas apresenta e registra a referência <code>mdl_87670</code>. Não altera a consulta do fórum, não cria uma coluna de contagem e não acrescenta um índice específico para esse chamado.</p>
+<h2 id="fontes">Referências e acompanhamento</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87670">MDL-87670 no Moodle Tracker ↗</a>. Estado consultado em 11 de dezembro de 2026; consulte o Tracker para atualizações. Os resultados são relatos do ambiente original, não testes executados pela documentação.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Código do instalador consultado ↗</a> · <a href="indices.html">Catálogo de índices</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#problema">O problema</a><a href="#proposta">Alternativas propostas</a><a href="#resultado">Resultado observado</a><a href="#estado">Estado no Tracker e no plugin</a><a href="#fontes">Referências e acompanhamento</a></nav><h3>Outros chamados</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="indices.html">Todos os índices</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

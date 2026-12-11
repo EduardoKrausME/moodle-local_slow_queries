@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Guidance on data accessible through the plugin.">
+    <title>Privacy · Moodle Slow Queries</title>
+    <link rel="icon" href="../favicon.svg">
+    <script src="../theme-init.js"></script>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../pt_br/privacy.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="index.html#recursos">Features</a><a href="guia/instalacao.html">Installation</a><a href="guia/indices.html">Indexes</a><a href="guia/index.html">Technical guides</a><a href="guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="guia/mdl-87790.html">MDL-87790 · Global search indexing</a><a href="guia/mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="guia/mdl-87650.html">MDL-87650 · Forum report performance</a><a href="guia/mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="guia/mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="guia/mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="guia/indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../pt_br/privacy.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../en/privacy.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="index.html">← Home</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Privacy and data handling</h1><p>Guidance for managing slow query logs.</p></div></section><div class="shell detail-layout doc-layout"><article class="prose doc-prose"><h2 id="dados">Data in Moodle</h2><p>The plugin reads existing records in <code>{log_queries}</code> and stores investigation comments associated with SQL text in <code>{local_slow_queries_comments}</code>. It also maintains index-tracking configuration. Although the current privacy provider declares that the plugin stores no personal data of its own, SQL, parameters and comments may contain personal information or secrets; treat them as sensitive information.</p><h2 id="acesso">Access and integrations</h2><p>The report requires the administrative capability <code>moodle/site:config</code>. MCP integration is optional, requires an authorized connection and limits the exposure of SQL and parameters by default. Administrators should review content before sending it to external services and observe those services' privacy policies.</p><h2 id="retencao">Retention and responsibility</h2><p>Manage native query logging in accordance with your retention policy and applicable obligations. Do not include personal data or credentials in comments. This static documentation site does not receive Moodle logs; the theme selector stores the display preference locally in the browser.</p></article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#dados">Data in Moodle</a><a href="#acesso">Access and integrations</a><a href="#retencao">Retention</a></nav><h3>More documentation</h3><nav class="doc-side-links"><a href="guia/mcp.html">MCP</a><a href="guia/diagnostico.html">Diagnostics</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../script.js"></script>
+</body>
+</html>

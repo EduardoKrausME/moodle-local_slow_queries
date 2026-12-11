@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Six indexes discussed for queries involving grades, roles and criteria.">
+    <title>MDL-87652 · Extremely slow completion queries · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/mdl-87652.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html" aria-current="page">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../../pt_br/guia/mdl-87652.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../../en/guia/mdl-87652.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Moodle Tracker issues</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87652 · Open · six definitions included in the plugin</span><h1>Extremely slow completion queries</h1><p>Six indexes discussed for queries involving grades, roles and criteria.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87652">Open issue in Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">The problem</h2>
+<p>In the January 13, 2026 report, analysis of <code>mysql.slow_log</code> identified core queries taking more than 100 seconds. One joins grade-based completion criteria, courses, contexts, role assignments, grade items and values, and previously recorded completions. The source of this query was located in Moodle's completion API.</p><div class="doc-table"><table><thead><tr><th scope="col">Table</th><th scope="col">Reported volume</th></tr></thead><tbody><tr><td>role_assignments</td><td>More than 581,000 records</td></tr>
+<tr><td>grade_grades</td><td>More than 6 million</td></tr>
+<tr><td>grade_items</td><td>More than 16,000</td></tr>
+<tr><td>course_completion_crit_compl</td><td>More than 481,000</td></tr></tbody></table></div>
+<h2 id="indices">Proposed and implemented indexes</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Table</th><th scope="col">Columns (in order)</th><th scope="col">Control in the code</th></tr></thead><tbody><tr><td><code>role_assignments</code></td><td><code>contextid, userid</code></td><td>MDL-87652 and index</td></tr>
+<tr><td><code>grade_grades</code></td><td><code>itemid, userid, finalgrade</code></td><td>Individual index</td></tr>
+<tr><td><code>grade_items</code></td><td><code>courseid, itemtype</code></td><td>Individual index</td></tr>
+<tr><td><code>grade_items</code></td><td><code>courseid, timemodified</code></td><td>Individual index</td></tr>
+<tr><td><code>course_completion_criteria</code></td><td><code>criteriatype, course</code></td><td>Individual index</td></tr>
+<tr><td><code>course_completion_crit_compl</code></td><td><code>criteriaid, userid</code></td><td>Individual index</td></tr></tbody></table></div><p>All six definitions appear in the original proposal. In the code, only <code>role_assignments(contextid, userid)</code> executes inside the block that records <code>mdl_87652</code>; the others remain independent and are protected against recreation by their individual index history.</p>
+<h2 id="resultado">Observed result</h2>
+<p>The author reported that, after creating the indexes and making small query adjustments, executions previously exceeding 100 seconds fell below 10 seconds. The entire gain cannot be attributed to each index individually because several changes were made at the same time.</p>
+<h2 id="validacao">Costs and validation</h2>
+<p>Compare existing indexes, plans and write costs. In PostgreSQL, including <code>finalgrade</code> may prevent HOT updates when that field changes; a query by <code>itemid</code> and <code>userid</code> may already be covered by an existing index. The role assignment index also warrants redundancy analysis. Use representative statistics and test individually before removing or retaining a definition.</p><p>See the <a href="https://github.com/moodle/moodle/blob/main/public/completion/classes/api.php">core completion API</a> and the <a href="indices.html">maintenance guide</a>.</p>
+<h2 id="fontes">References and follow-up</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87652">MDL-87652 in Moodle Tracker ↗</a>. Status checked December 11, 2026; consult Tracker for updates. Results are reports from the original environment, not tests performed for this documentation.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Reviewed installer source ↗</a> · <a href="indices.html">Index catalog</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#problema">The problem</a><a href="#indices">Proposed and implemented indexes</a><a href="#resultado">Observed result</a><a href="#validacao">Costs and validation</a><a href="#fontes">References and follow-up</a></nav><h3>Other issues</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html">All indexes</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Configure o registro nativo do Moodle e acesse o relatório.">
+    <title>Instalação e registro de SQL · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="en" href="../../en/guia/instalacao.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html#chamados">Todos os chamados →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Idiomas"><a class="language-flag-link active" href="../../pt_br/guia/instalacao.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)" aria-current="page"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link" href="../../en/guia/instalacao.html" hreflang="en" lang="en" aria-label="English" title="English"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="index.html">← Voltar aos guias</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Instalação e registro de SQL</h1><p>Configure o registro nativo do Moodle e acesse o relatório.</p></div></section><div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="requisitos">Requisitos e instalação</h2>
+<p>Baixe o plugin no <a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">GitHub</a>, instale-o no diretório <code>local/slow_queries</code> do Moodle e conclua a instalação pela administração do site ou pela rotina CLI de atualização. A versão mínima declarada no <code>version.php</code> consultado corresponde ao Moodle 4.0; confira os requisitos da versão que for instalar e teste a combinação de Moodle, PHP e banco de dados em homologação.</p><p>A instalação também aplica índices adicionais em tabelas do Moodle. Leia o <a href="indices.html">catálogo de índices e os cuidados com DDL</a> antes de instalar em um ambiente grande.</p>
+<h2 id="logslow">Ativar o registro de consultas lentas</h2>
+<p>O relatório usa a tabela nativa <code>{log_queries}</code>, com o prefixo da sua instalação. O plugin não ativa a coleta automaticamente. Adicione ou ajuste a opção <code>logslow</code> dentro de <code>$CFG-&gt;dboptions</code> em <code>config.php</code>, sem substituir as outras opções já existentes.</p><pre><code>$CFG-&gt;dboptions[&quot;logslow&quot;] = 3;</code></pre><p>O valor numérico é o limite em segundos; <code>true</code> também é aceito pelo Moodle. Escolha um limite compatível com a investigação e observe o volume de registros, o espaço em disco e a possível exposição de dados. Não confunda o limite de coleta com o filtro da interface, que começa em 3 segundos.</p>
+<h2 id="acesso">Acesso ao relatório</h2>
+<p>No menu de administração, procure Consultas lentas em Plugins locais, ou acesse <code>/local/slow_queries/</code> em sua instalação. O acesso exige a capacidade <code>moodle/site:config</code> no contexto do sistema.</p><p>Reproduza a operação lenta e confira o relatório. Se não houver registros, verifique a configuração de logging, a tabela de origem e os filtros selecionados.</p>
+<h2 id="upgrade">Atualização e desinstalação</h2>
+<p>Na instalação e nas atualizações do plugin, a classe <code>mdl_index_installer</code> é chamada pelos callbacks do Moodle. Não é executada a cada acesso ao relatório. A desinstalação não remove automaticamente os índices adicionais do core; a tabela de comentários e a configuração do plugin seguem o ciclo de desinstalação do Moodle.</p><p>Faça backup e planeje as operações de manutenção em homologação antes de aplicar mudanças em produção.</p>
+</article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#requisitos">Requisitos e instalação</a><a href="#logslow">Ativar o registro de consultas lentas</a><a href="#acesso">Acesso ao relatório</a><a href="#upgrade">Atualização e desinstalação</a></nav><h3>Mais documentação</h3><nav class="doc-side-links"><a href="diagnostico.html">Análise de consultas</a><a href="indices.html">Índices e atualizações</a><a href="mcp.html">Integração com MCP</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

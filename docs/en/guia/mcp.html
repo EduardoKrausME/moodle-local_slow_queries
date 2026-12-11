@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Explore the administrative tools and the comment confirmation workflow.">
+    <title>MCP integration · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/mcp.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../../pt_br/guia/mcp.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../../en/guia/mcp.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="index.html">← Back to guides</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>MCP integration</h1><p>Explore the administrative tools and the comment confirmation workflow.</p></div></section><div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="conexao">Connect Moodle to AI</h2>
+<p>Install and configure <a href="https://eduardokrausme.github.io/moodle-local_mcp/en/">local_mcp</a> to make these tools available to ChatGPT or Claude. The Slow Queries provider is discovered automatically, with no hard dependency. Refresh the connection to rediscover tools after installing or upgrading plugins.</p>
+<h2 id="ferramentas">Available tools</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Tool</th><th scope="col">Scope</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>slowqueries_get_status</code></td><td>READ</td><td>Logslow configuration and recent metrics.</td></tr>
+<tr><td><code>slowqueries_list_queries</code></td><td>READ</td><td>Groups SQL and returns fingerprints, duration, frequency and origin.</td></tr>
+<tr><td><code>slowqueries_get_query</code></td><td>READ</td><td>Details of one execution and its comment.</td></tr>
+<tr><td><code>slowqueries_analyse_query</code></td><td>READ</td><td>Heuristic index suggestions and involved tables.</td></tr>
+<tr><td><code>slowqueries_get_occurrences</code></td><td>READ</td><td>Recent occurrences of the same SQL.</td></tr>
+<tr><td><code>slowqueries_save_comment</code></td><td>WRITE</td><td>Saves an investigation comment with confirmation.</td></tr></tbody></table></div>
+<h2 id="limites">Permissions, limits and privacy</h2>
+<p>All tools require <code>moodle/site:config</code> in the system context and the corresponding MCP scope. By default, results omit raw SQL, parameters and full backtraces; use <code>include_sql</code> or <code>include_sensitive</code> only when necessary. Pages return up to 40 items, and status and occurrence query windows range from 1 to 30 days.</p><p>READ does not modify data. MCP does not execute recorded SQL, EXPLAIN ANALYZE or DDL, create indexes, change logging or purge logs.</p>
+<h2 id="comentarios">Saving comments with confirmation</h2>
+<ol><li>Find a query with <code>slowqueries_list_queries</code> and obtain <code>sample_query_id</code>.</li><li>Read <code>slowqueries_get_query</code> and save <code>comment_state_hash</code>.</li><li>Request <code>slowqueries_save_comment</code> with <code>query_id</code>, <code>comment</code> and <code>expected_state_hash</code>; review the preview before confirming.</li><li>The server uses locking and revalidates the state to reject concurrent changes.</li></ol><p>The comment does not change the recorded SQL or its parameters.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#conexao">Connect Moodle to AI</a><a href="#ferramentas">Available tools</a><a href="#limites">Permissions, limits and privacy</a><a href="#comentarios">Saving comments with confirmation</a></nav><h3>More documentation</h3><nav class="doc-side-links"><a href="instalacao.html">Installation and SQL logging</a><a href="diagnostico.html">Query analysis</a><a href="indices.html">Indexes and upgrades</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

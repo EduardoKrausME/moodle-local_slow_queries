@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Technical documentation for installation, diagnostics, indexes and MCP integration.">
+    <title>Technical guides · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/index.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../../pt_br/guia/index.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../../en/guia/index.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="../index.html">← Home</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Slow Queries technical guides</h1><p>Browse the guides to install, investigate and maintain your environment.</p></div></section><section class="shell doc-catalog"><div class="doc-grid"><a class="doc-card" href="instalacao.html"><span class="doc-card-icon">↗</span><h2>Installation and SQL logging</h2><p>Configure Moodle's native logging and access the report.</p><span class="doc-card-action">Read guide →</span></a>
+<a class="doc-card" href="diagnostico.html"><span class="doc-card-icon">↗</span><h2>Query analysis</h2><p>Investigate frequency, duration, origin, parameters and execution plans.</p><span class="doc-card-action">Read guide →</span></a>
+<a class="doc-card" href="indices.html"><span class="doc-card-icon">↗</span><h2>Indexes and upgrades</h2><p>Learn about the nine additional indexes, their lifecycle and maintenance precautions.</p><span class="doc-card-action">Read guide →</span></a>
+<a class="doc-card" href="mcp.html"><span class="doc-card-icon">↗</span><h2>MCP integration</h2><p>Explore the administrative tools and the comment confirmation workflow.</p><span class="doc-card-action">Read guide →</span></a></div></section>
+<section class="shell section" id="chamados"><span class="eyebrow">Moodle Tracker</span><div class="split-heading"><h2>Performance investigations</h2><p>Explore the six issues referenced by the installer, their results and the status of the proposed solutions.</p></div><div class="doc-grid"><a class="doc-card" href="mdl-87790.html"><span class="doc-card-icon">↗</span><h2>MDL-87790 · Global search indexing</h2><p>Optimizing incremental page indexing during cron.</p><span class="doc-card-action">Read analysis →</span></a>
+<a class="doc-card" href="mdl-87788.html"><span class="doc-card-icon">↗</span><h2>MDL-87788 · Completion aggregation during cron</h2><p>Composite index for finding course completions pending reaggregation.</p><span class="doc-card-action">Read analysis →</span></a>
+<a class="doc-card" href="mdl-87650.html"><span class="doc-card-icon">↗</span><h2>MDL-87650 · Forum report performance</h2><p>Operational rationale for the additional index on the log table.</p><span class="doc-card-action">Read analysis →</span></a>
+<a class="doc-card" href="mdl-87652.html"><span class="doc-card-icon">↗</span><h2>MDL-87652 · Extremely slow completion queries</h2><p>Six indexes discussed for queries involving grades, roles and criteria.</p><span class="doc-card-action">Read analysis →</span></a>
+<a class="doc-card" href="mdl-90948.html"><span class="doc-card-icon">↗</span><h2>MDL-90948 · Scalability of activity-based completion</h2><p>Proposed batch processing in core, without adding indexes.</p><span class="doc-card-action">Read analysis →</span></a>
+<a class="doc-card" href="mdl-87670.html"><span class="doc-card-icon">↗</span><h2>MDL-87670 · Forum discussion sorting</h2><p>Investigation into reply counts and sorting costs.</p><span class="doc-card-action">Read analysis →</span></a></div></section>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

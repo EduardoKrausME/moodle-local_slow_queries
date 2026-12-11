@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Investigation into reply counts and sorting costs.">
+    <title>MDL-87670 · Forum discussion sorting · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/mdl-87670.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html" aria-current="page">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../../pt_br/guia/mdl-87670.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../../en/guia/mdl-87670.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Moodle Tracker issues</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87670 · Closed as duplicate · reference only in the plugin</span><h1>Forum discussion sorting</h1><p>Investigation into reply counts and sorting costs.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87670">Open issue in Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">The problem</h2>
+<p>The issue, filed on January 14, 2026, reports discussion listing queries taking more than 6 seconds, originating from <code>mod/forum/classes/local/vaults/discussion_list.php</code>. Sorting by reply count requires aggregating posts before selecting discussions, and the report also identifies a redundant favorites sorting key within the favorite subset.</p>
+<h2 id="proposta">Proposed alternatives</h2>
+<p>One alternative would be to maintain a reply count per discussion, consistently updated during creation and deletion, with reconciliation when necessary. Another would restrict aggregation to the forum being queried and simplify sorting.</p><p>Both approaches require validation of equivalence with group rules, time-based visibility, favorites, pagination and message counts. A persisted count would require additional attention to concurrency and consistency.</p>
+<h2 id="resultado">Observed result</h2>
+<p>The author reported 0.0140 s for a restructured query. The SQL presented in the issue does not explicitly reproduce the original LIMIT clause; the comparison is therefore exploratory and does not establish pagination equivalence or universal performance.</p>
+<h2 id="estado">Status in Tracker and in the plugin</h2>
+<p>The issue was closed as a duplicate of <a href="https://moodle.atlassian.net/browse/MDL-83936">MDL-83936 — sorting discussions by reply count</a>. Closure does not confirm that a fix was incorporated into core. Follow the main issue.</p><p>The plugin only displays and records the <code>mdl_87670</code> reference. It does not change the forum query, create a count column or add a specific index for this issue.</p>
+<h2 id="fontes">References and follow-up</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87670">MDL-87670 in Moodle Tracker ↗</a>. Status checked December 11, 2026; consult Tracker for updates. Results are reports from the original environment, not tests performed for this documentation.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Reviewed installer source ↗</a> · <a href="indices.html">Index catalog</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#problema">The problem</a><a href="#proposta">Proposed alternatives</a><a href="#resultado">Observed result</a><a href="#estado">Status in Tracker and in the plugin</a><a href="#fontes">References and follow-up</a></nav><h3>Other issues</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="indices.html">All indexes</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

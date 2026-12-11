@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Índice composto para localizar conclusões de curso pendentes de reprocessamento.">
+    <title>MDL-87788 · Agregação de conclusões no cron · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="en" href="../../en/guia/mdl-87788.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html" aria-current="page">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html#chamados">Todos os chamados →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Idiomas"><a class="language-flag-link active" href="../../pt_br/guia/mdl-87788.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)" aria-current="page"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link" href="../../en/guia/mdl-87788.html" hreflang="en" lang="en" aria-label="English" title="English"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Chamados do Moodle Tracker</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87788 · Aberto · índice aplicado pelo plugin</span><h1>Agregação de conclusões no cron</h1><p>Índice composto para localizar conclusões de curso pendentes de reprocessamento.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87788">Abrir chamado no Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">O problema</h2>
+<p>A tarefa <code>\core\task\completion_regular_task</code> chama a agregação de conclusões. O relato de 29 de janeiro de 2026 registra consultas com média de 7,5 segundos. O processamento cruza critérios, cursos e conclusões de usuários e filtra registros ainda não concluídos, com <code>reaggregate</code> positivo e anterior ao instante de referência.</p><pre><code>SELECT DISTINCT c.id AS courseid, cr.id AS criteriaid,
+       cco.userid, cr.criteriatype, ccocr.timecompleted
+FROM mdl_course_completion_criteria cr
+JOIN mdl_course c ON cr.course = c.id
+JOIN mdl_course_completions cco ON cco.course = c.id
+LEFT JOIN mdl_course_completion_crit_compl ccocr
+       ON ccocr.criteriaid = cr.id AND cco.userid = ccocr.userid
+WHERE c.enablecompletion = 1
+  AND cco.timecompleted IS NULL
+  AND cco.reaggregate &gt; 0 AND cco.reaggregate &lt; :until
+ORDER BY courseid, cco.userid;</code></pre>
+<h2 id="indice">O índice aplicado</h2>
+<p>A definição implementada corresponde à proposta do chamado, na ordem original de colunas:</p><pre><code>mdl_index_helper::ensure_index(&quot;course_completions&quot;,
+    [&quot;reaggregate&quot;, &quot;timecompleted&quot;, &quot;course&quot;, &quot;userid&quot;]);</code></pre><p>O índice pode reduzir o conjunto de registros examinados antes das junções. O predicado de intervalo na primeira coluna pode limitar o aproveitamento das seguintes como condições de busca; não há garantia de eliminar a ordenação. O controle do chamado usa <code>mdl_87788</code>.</p>
+<h2 id="resultado">Resultado observado</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Métrica</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead><tbody><tr><td>Tempo médio da consulta</td><td>≈ 7,5 s</td><td>≈ 0,0018 s</td></tr></tbody></table></div><p>O relato registra redução de aproximadamente 99,98% no tempo dessa consulta. O ganho depende da distribuição de conclusões pendentes e do plano escolhido.</p>
+<h2 id="validacao">Como avaliar no ambiente</h2>
+<p>Compare a seletividade de <code>reaggregate</code>, o volume de registros com <code>timecompleted IS NULL</code>, o custo de escrita e a duração do cron. Verifique se os resultados de conclusão continuam equivalentes; não altere os critérios pedagógicos para contornar um gargalo de SQL.</p>
+<h2 id="fontes">Referências e acompanhamento</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87788">MDL-87788 no Moodle Tracker ↗</a>. Estado consultado em 11 de dezembro de 2026; consulte o Tracker para atualizações. Os resultados são relatos do ambiente original, não testes executados pela documentação.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Código do instalador consultado ↗</a> · <a href="indices.html">Catálogo de índices</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#problema">O problema</a><a href="#indice">O índice aplicado</a><a href="#resultado">Resultado observado</a><a href="#validacao">Como avaliar no ambiente</a><a href="#fontes">Referências e acompanhamento</a></nav><h3>Outros chamados</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html">Todos os índices</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

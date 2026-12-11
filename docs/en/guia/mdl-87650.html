@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Operational rationale for the additional index on the log table.">
+    <title>MDL-87650 · Forum report performance · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/mdl-87650.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html" aria-current="page">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Languages"><a class="language-flag-link" href="../../pt_br/guia/mdl-87650.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link active" href="../../en/guia/mdl-87650.html" hreflang="en" lang="en" aria-label="English" title="English" aria-current="page"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Moodle Tracker issues</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87650 · Open · index applied by the plugin</span><h1>Forum report performance</h1><p>Operational rationale for the additional index on the log table.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87650">Open issue in Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">The problem</h2>
+<p>The issue documents a serious availability incident related to forum report processing in an installation with a very large volume of logs. The cost of querying and aggregating those data disrupted operations. The case illustrates why the importance of an index should not be judged solely by how often it is used.</p><p>The historical diagnosis is specific to the observed environment and does not establish that every database will exhibit the same locking behavior.</p>
+<h2 id="indice">The applied index</h2>
+<p>The definition available in the public plugin code is:</p><pre><code>mdl_index_helper::ensure_index(&quot;logstore_standard_log&quot;,
+    [&quot;anonymous&quot;, &quot;userid&quot;]);</code></pre><p>The issue record is <code>mdl_87650</code>. The original definition discussed in Tracker uses the columns in reverse order, <code>(userid, anonymous)</code>. Column order matters in composite B-tree indexes, so a result reported for one definition is not a benchmark for the other.</p>
+<h2 id="limites">Why keep or remove the index?</h2>
+<p>The incident motivated an interim performance measure while a definitive core solution is discussed. An infrequently used index can be operationally important, but the log table receives many writes and each additional index has storage and maintenance costs.</p><p>There is no proof that the plugin's current definition is optimal in every installation. Assess selectivity, plans and write impact with the DBA. Persistent tracking respects manual removal.</p>
+<h2 id="validacao">Responsible validation</h2>
+<p>Use an isolated environment, representative data and authorized queries to compare plans and timings. Do not reproduce an outage in production. The full technical discussion remains in Tracker, subject to the issue's access permissions.</p>
+<h2 id="fontes">References and follow-up</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87650">MDL-87650 in Moodle Tracker ↗</a>. Status checked December 11, 2026; consult Tracker for updates. Results are reports from the original environment, not tests performed for this documentation.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Reviewed installer source ↗</a> · <a href="indices.html">Index catalog</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#problema">The problem</a><a href="#indice">The applied index</a><a href="#limites">Why keep or remove the index?</a><a href="#validacao">Responsible validation</a><a href="#fontes">References and follow-up</a></nav><h3>Other issues</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html">All indexes</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

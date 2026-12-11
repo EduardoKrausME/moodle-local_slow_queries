@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Proposta de processamento em lotes no core, sem criar novos índices.">
+    <title>MDL-90948 · Escalabilidade da conclusão por atividades · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="en" href="../../en/guia/mdl-90948.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html" aria-current="page">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html#chamados">Todos os chamados →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Idiomas"><a class="language-flag-link active" href="../../pt_br/guia/mdl-90948.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)" aria-current="page"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link" href="../../en/guia/mdl-90948.html" hreflang="en" lang="en" aria-label="English" title="English"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Chamados do Moodle Tracker</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-90948 · Aguardando revisão por pares · somente referência no plugin</span><h1>Escalabilidade da conclusão por atividades</h1><p>Proposta de processamento em lotes no core, sem criar novos índices.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-90948">Abrir chamado no Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">O problema</h2>
+<p>O relato identificou 3.357 execuções lentas da mesma consulta em sete dias. A rotina global <code>mark_course_completions_activity_criteria()</code> combina sete tabelas para encontrar critérios de conclusão pendentes. Em uma investigação, uma execução de cerca de dois minutos não retornou nenhum registro.</p><p>Reorganizar JOINs e usar subconsultas ou EXISTS não trouxe melhora relevante nos testes iniciais. A proposta mudou o algoritmo: encontrar candidatos antes de validar atribuições de papéis.</p>
+<h2 id="proposta">Estratégia proposta</h2>
+<ol><li>Selecionar critérios de atividade elegíveis, seus contextos e estados permitidos de conclusão.</li><li>Processar critérios em lotes menores e buscar registros potencialmente pendentes.</li><li>Fechar o recordset antes de novas consultas, usando um buffer temporário com memória limitada.</li><li>Verificar papéis somente para usuários candidatos e preservar o processamento individual existente.</li></ol><p>A estratégia utiliza a API DML e não exige alteração de esquema. O patch para o core foi submetido para revisão por pares; não faz parte da implementação deste plugin.</p><p><a href="https://github.com/EduardoKrausME/moodle_MDL-90948/commit/c7508fc47e1874e75373dbe26b3e581dfc7cd17a">Consultar a contribuição para o core ↗</a>.</p>
+<h2 id="benchmark">Benchmarks relatados</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Estratégia (2º benchmark)</th><th scope="col">Tempo</th><th scope="col">Consultas</th><th scope="col">Memória de pico</th></tr></thead><tbody><tr><td>SQL original</td><td>118,2581 s</td><td>1</td><td>14 MiB</td></tr>
+<tr><td>Papéis primeiro</td><td>18,7716 s</td><td>587</td><td>20,5 MiB</td></tr>
+<tr><td>Candidatos primeiro</td><td>12,5710 s</td><td>105</td><td>14 MiB</td></tr></tbody></table></div><p>O primeiro benchmark comparou 125,3881 s com 21,3007 s. No terceiro, ampliar o lote de 50 para 500 critérios reduziu as consultas de 105 para 48, mas aumentou o tempo de 12,5710 para 16,0524 s. A verificação de associações usuário/contexto caiu de 1.398.878 para 90 no segundo benchmark.</p><p>Com as 3.357 execuções semanais, o autor projetou economia acumulada de aproximadamente 98,55 horas por semana. É uma projeção de duração de execução, não uma medição de consumo de CPU. Os resultados comparados retornaram zero registros finais.</p>
+<h2 id="plugin">O que o plugin faz</h2>
+<p>O <code>local_slow_queries</code> registra e apresenta a referência <code>mdl_90948</code> uma vez. Não substitui a API do core, não implementa a estratégia em lotes e não cria um índice específico para esse chamado.</p>
+<h2 id="validacao">Validação necessária</h2>
+<p>O ganho de aproximadamente 90% foi observado nos testes relatados. A equivalência funcional ainda precisa ser demonstrada em cenários com critérios realmente pendentes, requisitos de aprovação, múltiplos papéis, concorrência e bancos diferentes. Acompanhe o estado oficial no Tracker.</p>
+<h2 id="fontes">Referências e acompanhamento</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-90948">MDL-90948 no Moodle Tracker ↗</a>. Estado consultado em 11 de dezembro de 2026; consulte o Tracker para atualizações. Os resultados são relatos do ambiente original, não testes executados pela documentação.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Código do instalador consultado ↗</a> · <a href="indices.html">Catálogo de índices</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>Nesta página</h3><nav class="doc-toc"><a href="#problema">O problema</a><a href="#proposta">Estratégia proposta</a><a href="#benchmark">Benchmarks relatados</a><a href="#plugin">O que o plugin faz</a><a href="#validacao">Validação necessária</a><a href="#fontes">Referências e acompanhamento</a></nav><h3>Outros chamados</h3><nav class="doc-side-links"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html">Todos os índices</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

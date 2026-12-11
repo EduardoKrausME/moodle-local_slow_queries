@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Documentação técnica de instalação, diagnóstico, índices e integração MCP.">
+    <title>Guias técnicos · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="en" href="../../en/guia/index.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Navegação principal"><a href="../index.html#recursos">Recursos</a><a href="../guia/instalacao.html">Instalação</a><a href="../guia/indices.html">Índices</a><a href="../guia/index.html">Guias técnicos</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Indexação da busca global</a><a href="mdl-87788.html">MDL-87788 · Agregação de conclusões no cron</a><a href="mdl-87650.html">MDL-87650 · Desempenho dos relatórios do fórum</a><a href="mdl-87652.html">MDL-87652 · Consultas extremamente lentas de conclusão</a><a href="mdl-90948.html">MDL-90948 · Escalabilidade da conclusão por atividades</a><a href="mdl-87670.html">MDL-87670 · Ordenação de discussões do fórum</a><a href="indices.html#chamados">Todos os chamados →</a></div></details></nav>
+    <div class="header-actions"><div class="language-switcher" role="group" aria-label="Idiomas"><a class="language-flag-link active" href="../../pt_br/guia/index.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)" aria-current="page"><span aria-hidden="true">🇧🇷</span></a><a class="language-flag-link" href="../../en/guia/index.html" hreflang="en" lang="en" aria-label="English" title="English"><span aria-hidden="true">🇺🇸</span></a></div><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Ver no GitHub ↗</a><button class="menu-button" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="../index.html">← Página inicial</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Guias técnicos do Slow Queries</h1><p>Consulte os guias para instalar, investigar e manter seu ambiente.</p></div></section><section class="shell doc-catalog"><div class="doc-grid"><a class="doc-card" href="instalacao.html"><span class="doc-card-icon">↗</span><h2>Instalação e registro de SQL</h2><p>Configure o registro nativo do Moodle e acesse o relatório.</p><span class="doc-card-action">Ler guia →</span></a>
+<a class="doc-card" href="diagnostico.html"><span class="doc-card-icon">↗</span><h2>Análise de consultas</h2><p>Investigue frequência, duração, origem, parâmetros e planos de execução.</p><span class="doc-card-action">Ler guia →</span></a>
+<a class="doc-card" href="indices.html"><span class="doc-card-icon">↗</span><h2>Índices e atualizações</h2><p>Conheça os nove índices adicionais, seu ciclo de vida e os cuidados de manutenção.</p><span class="doc-card-action">Ler guia →</span></a>
+<a class="doc-card" href="mcp.html"><span class="doc-card-icon">↗</span><h2>Integração com MCP</h2><p>Consulte as ferramentas administrativas e o fluxo de confirmação de comentários.</p><span class="doc-card-action">Ler guia →</span></a></div></section>
+<section class="shell section" id="chamados"><span class="eyebrow">Moodle Tracker</span><div class="split-heading"><h2>Investigações de desempenho</h2><p>Entenda os seis chamados citados pelo instalador, seus resultados e o estado das soluções.</p></div><div class="doc-grid"><a class="doc-card" href="mdl-87790.html"><span class="doc-card-icon">↗</span><h2>MDL-87790 · Indexação da busca global</h2><p>Otimização da busca incremental de páginas durante o cron.</p><span class="doc-card-action">Ler análise →</span></a>
+<a class="doc-card" href="mdl-87788.html"><span class="doc-card-icon">↗</span><h2>MDL-87788 · Agregação de conclusões no cron</h2><p>Índice composto para localizar conclusões de curso pendentes de reprocessamento.</p><span class="doc-card-action">Ler análise →</span></a>
+<a class="doc-card" href="mdl-87650.html"><span class="doc-card-icon">↗</span><h2>MDL-87650 · Desempenho dos relatórios do fórum</h2><p>Motivação operacional do índice adicional na tabela de logs.</p><span class="doc-card-action">Ler análise →</span></a>
+<a class="doc-card" href="mdl-87652.html"><span class="doc-card-icon">↗</span><h2>MDL-87652 · Consultas extremamente lentas de conclusão</h2><p>Seis índices discutidos para consultas envolvendo notas, papéis e critérios.</p><span class="doc-card-action">Ler análise →</span></a>
+<a class="doc-card" href="mdl-90948.html"><span class="doc-card-icon">↗</span><h2>MDL-90948 · Escalabilidade da conclusão por atividades</h2><p>Proposta de processamento em lotes no core, sem criar novos índices.</p><span class="doc-card-action">Ler análise →</span></a>
+<a class="doc-card" href="mdl-87670.html"><span class="doc-card-icon">↗</span><h2>MDL-87670 · Ordenação de discussões do fórum</h2><p>Investigação sobre contagem de respostas e custo de ordenação.</p><span class="doc-card-action">Ler análise →</span></a></div></section>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Diagnóstico de consultas lentas e otimizações de banco de dados para Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Código aberto ↗</a><a href="../privacy.html">Privacidade</a><a href="https://eduardokraus.com/contato">Contato ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ é uma marca registrada. Projeto independente.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>
