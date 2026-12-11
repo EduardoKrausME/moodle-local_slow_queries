@@ -677,3 +677,14 @@ html[data-theme="dark"] .header-inner > nav .plugin-nav-menu{background:var(--su
   .header-inner > nav .plugin-nav-menu{position:static;min-width:0;width:100%;margin-top:13px;box-shadow:none;padding:8px 0 8px 12px;border:0;border-left:2px solid var(--line);border-radius:0;background:transparent}
   .header-inner > nav .plugin-nav summary{padding:0}
 }
+
+/* MDL navigation: keep longer issue titles readable inside the viewport. */
+.header-inner > nav .plugin-nav-menu { left: auto; right: 0; width: min(340px, calc(100vw - 40px)); }
+.header-inner > nav .plugin-nav-menu a[aria-current="page"] { color: var(--blue); background: var(--soft); }
+@media (min-width: 901px) and (max-width: 1100px) {
+    .header-inner { gap: 14px; }
+    .header-inner > nav { gap: 12px; }
+}
+@media (max-width: 900px) {
+    .header-inner > nav .plugin-nav-menu { width: 100%; }
+}

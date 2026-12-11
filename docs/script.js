@@ -83,7 +83,19 @@
         menu.textContent = open ? '×' : '☰';
     });
 
+    const mdlMenu = nav?.querySelector('.plugin-nav');
+    document.addEventListener('click', event => {
+        if (mdlMenu?.open && !mdlMenu.contains(event.target)) mdlMenu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && mdlMenu?.open) {
+            mdlMenu.open = false;
+            mdlMenu.querySelector('summary')?.focus();
+        }
+    });
+
     nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+        if (mdlMenu) mdlMenu.open = false;
         body.classList.remove('menu-open');
         menu?.setAttribute('aria-expanded', 'false');
         if (menu) menu.textContent = '☰';
