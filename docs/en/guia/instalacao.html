@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Configure Moodle's native logging and access the report.">
+    <title>Installation and SQL logging · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/instalacao.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><a class="language-flag-link" href="../../pt_br/guia/instalacao.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)">PT</a><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="index.html">← Back to guides</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Installation and SQL logging</h1><p>Configure Moodle's native logging and access the report.</p></div></section><div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="requisitos">Requirements and installation</h2>
+<p>Download the plugin from <a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">GitHub</a>, install it in Moodle's <code>local/slow_queries</code> directory and complete installation through site administration or the CLI upgrade routine. The minimum version declared in the reviewed <code>version.php</code> corresponds to Moodle 4.0; check the requirements for the version you are installing and test the combination of Moodle, PHP and database in staging.</p><p>Installation also applies additional indexes to Moodle tables. Read the <a href="indices.html">index catalog and DDL precautions</a> before installing in a large environment.</p>
+<h2 id="logslow">Enable slow query logging</h2>
+<p>The report uses the native <code>{log_queries}</code> table, with your installation's prefix. The plugin does not enable collection automatically. Add or adjust <code>logslow</code> within <code>$CFG-&gt;dboptions</code> in <code>config.php</code>, without replacing other existing options.</p><pre><code>$CFG-&gt;dboptions[&quot;logslow&quot;] = 3;</code></pre><p>The numeric value is the threshold in seconds; Moodle also accepts <code>true</code>. Choose a threshold appropriate for the investigation and monitor log volume, disk space and potential data exposure. Do not confuse the logging threshold with the interface filter, which starts at 3 seconds.</p>
+<h2 id="acesso">Accessing the report</h2>
+<p>In the administration menu, look for Slow queries under Local plugins, or open <code>/local/slow_queries/</code> on your installation. Access requires the <code>moodle/site:config</code> capability in the system context.</p><p>Reproduce the slow operation and inspect the report. If there are no records, check the logging configuration, source table and selected filters.</p>
+<h2 id="upgrade">Upgrading and uninstalling</h2>
+<p>During installation and plugin upgrades, Moodle callbacks invoke the <code>mdl_index_installer</code> class. It does not run on every report access. Uninstallation does not automatically remove additional core indexes; the comment table and plugin configuration follow Moodle's uninstallation lifecycle.</p><p>Back up your data and plan maintenance operations in staging before applying changes in production.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#requisitos">Requirements and installation</a><a href="#logslow">Enable slow query logging</a><a href="#acesso">Accessing the report</a><a href="#upgrade">Upgrading and uninstalling</a></nav><h3>More documentation</h3><nav class="doc-side-links"><a href="diagnostico.html">Query analysis</a><a href="indices.html">Indexes and upgrades</a><a href="mcp.html">MCP integration</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

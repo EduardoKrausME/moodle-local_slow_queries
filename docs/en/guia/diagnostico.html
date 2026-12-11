@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Investigate frequency, duration, origin, parameters and execution plans.">
+    <title>Query analysis · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/diagnostico.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><a class="language-flag-link" href="../../pt_br/guia/diagnostico.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)">PT</a><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="index.html">← Back to guides</a><span class="eyebrow" style="display:flex;margin-top:32px">local_slow_queries</span><h1>Query analysis</h1><p>Investigate frequency, duration, origin, parameters and execution plans.</p></div></section><div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="lista">Filtering and prioritizing</h2>
+<p>Use the minimum-duration filter (initially 3 seconds) and SQL search. The report groups queries and shows counts and average duration. Start with the source of the problem: a frequent process can accumulate substantial execution time, while an infrequent operation can cause an outage.</p><p>The simplified backtrace looks for the first frame containing <code>/lib/dml/</code> and displays the following caller. The presence of <code>/admin/cli/cron.php</code> identifies cron execution according to the plugin's heuristic.</p>
+<h2 id="detalhe">Details and history</h2>
+<p>Open a query to inspect SQL, parameters, duration, backtrace, timeline and comments. Parameter expansion supports common formats such as JSON and PHP serialization and provides a best-effort representation for analysis, not a guarantee of exact reproduction.</p><p>Comments are shared by records with identical SQL text, protected by a session key and concurrency control.</p>
+<h2 id="planos">Execution plans and suggestions</h2>
+<p>The detail page prepares an investigation prompt containing expanded SQL and table metadata. The EXPLAIN service attempts to obtain the plan when the database family is <code>mysql</code>; if it cannot obtain a result, it omits it. The MCP tools, in turn, do not execute captured SQL or EXPLAIN ANALYZE.</p><p>Index suggestions are heuristic and are not automatically applied from an analyzed query. Compare execution plans, cardinality, selectivity, existing indexes, write impact and storage usage. Use a representative database copy; EXPLAIN ANALYZE may execute the statement being analyzed.</p>
+<h2 id="privacidade">Sensitive data</h2>
+<p>SQL, parameters, backtraces and comments may contain personal information, secrets or internal paths. Review and minimize content before copying it to external services. See the <a href="../privacy.html">privacy notice</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#lista">Filtering and prioritizing</a><a href="#detalhe">Details and history</a><a href="#planos">Execution plans and suggestions</a><a href="#privacidade">Sensitive data</a></nav><h3>More documentation</h3><nav class="doc-side-links"><a href="instalacao.html">Installation and SQL logging</a><a href="indices.html">Indexes and upgrades</a><a href="mcp.html">MCP integration</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

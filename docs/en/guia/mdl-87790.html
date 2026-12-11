@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Optimizing incremental page indexing during cron.">
+    <title>MDL-87790 · Global search indexing · Moodle Slow Queries</title>
+    <link rel="icon" href="../../favicon.svg">
+    <script src="../../theme-init.js"></script>
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="alternate" hreflang="pt-BR" href="../../pt_br/guia/mdl-87790.html">
+</head>
+<body>
+<a class="skip" href="#conteudo">Skip to content</a>
+<header class="site-header"><div class="shell header-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a>
+    <nav aria-label="Main navigation"><a href="../index.html#recursos">Features</a><a href="../guia/instalacao.html">Installation</a><a href="../guia/indices.html">Indexes</a><a href="../guia/index.html">Technical guides</a><a href="../guia/mcp.html">MCP</a><details class="plugin-nav"><summary>MDL<span aria-hidden="true">⌄</span></summary><div class="plugin-nav-menu"><a href="mdl-87790.html" aria-current="page">MDL-87790 · Global search indexing</a><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html#chamados">All issues →</a></div></details></nav>
+    <div class="header-actions"><a class="language-flag-link" href="../../pt_br/guia/mdl-87790.html" hreflang="pt-BR" lang="pt-BR" aria-label="Português (Brasil)" title="Português (Brasil)">PT</a><a class="button small primary" href="https://github.com/EduardoKrausME/moodle-local_slow_queries">View on GitHub ↗</a><button class="menu-button" type="button" aria-label="Open menu" aria-expanded="false">☰</button></div>
+</div></header>
+<main id="conteudo">
+<section class="detail-hero"><div class="shell"><a class="back" href="indices.html#chamados">← Moodle Tracker issues</a><span class="eyebrow" style="display:flex;margin-top:32px">MDL-87790 · Open · index applied by the plugin</span><h1>Global search indexing</h1><p>Optimizing incremental page indexing during cron.</p><div class="actions"><a class="button primary" href="https://moodle.atlassian.net/browse/MDL-87790">Open issue in Tracker ↗</a></div></div></section>
+<div class="shell detail-layout doc-layout"><article class="prose doc-prose">
+<h2 id="problema">The problem</h2>
+<p>During the <code>\core\task\search_index_task</code> task, global search retrieves pages modified since a given timestamp. In the environment reported on January 29, 2026, the query took about 9 seconds on average. The mechanism must filter and sort by <code>timemodified</code>, following the logic of <code>get_document_recordset()</code>.</p><pre><code>SELECT modtable.*
+FROM mdl_page modtable
+WHERE modtable.timemodified &gt;= :since
+ORDER BY modtable.timemodified ASC;</code></pre><p>The example uses the <code>mdl_</code> prefix and an illustrative parameter; adapt them to your staging environment.</p>
+<h2 id="indice">The applied index</h2>
+<p>The plugin uses XMLDB to add a non-unique index on <code>page(timemodified)</code>. The definition matches the proposal recorded in Tracker and may help the database locate the modification range and avoid additional sorting, depending on the chosen plan.</p><pre><code>mdl_index_helper::ensure_index(&quot;page&quot;, [&quot;timemodified&quot;]);</code></pre><p>The <code>mdl_87790</code> record controls execution of the issue routine. The index also has its own tracking history.</p>
+<h2 id="resultado">Observed result</h2>
+<div class="doc-table"><table><thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody><tr><td>Average query time</td><td>≈ 9 s</td><td>≈ 0.0012 s</td></tr></tbody></table></div><p>The reported query execution was approximately 7,500 times faster in the described environment. This is not a promise of improvement for the entire cron or other databases.</p>
+<h2 id="validacao">How to assess your environment</h2>
+<p>Compare execution plans for small and large ranges, check for equivalent existing indexes and monitor the indexing task's duration. Also consider the cost of maintaining the index when pages are modified.</p>
+<h2 id="fontes">References and follow-up</h2>
+<p><a href="https://moodle.atlassian.net/browse/MDL-87790">MDL-87790 in Moodle Tracker ↗</a>. Status checked December 11, 2026; consult Tracker for updates. Results are reports from the original environment, not tests performed for this documentation.</p><p><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries/blob/f89a9f7dbb1004cc0ff1dbb8d2545989de1a35d5/classes/service/mdl_index_installer.php">Reviewed installer source ↗</a> · <a href="indices.html">Index catalog</a>.</p>
+</article><aside class="detail-aside doc-aside"><h3>On this page</h3><nav class="doc-toc"><a href="#problema">The problem</a><a href="#indice">The applied index</a><a href="#resultado">Observed result</a><a href="#validacao">How to assess your environment</a><a href="#fontes">References and follow-up</a></nav><h3>Other issues</h3><nav class="doc-side-links"><a href="mdl-87788.html">MDL-87788 · Completion aggregation during cron</a><a href="mdl-87650.html">MDL-87650 · Forum report performance</a><a href="mdl-87652.html">MDL-87652 · Extremely slow completion queries</a><a href="mdl-90948.html">MDL-90948 · Scalability of activity-based completion</a><a href="mdl-87670.html">MDL-87670 · Forum discussion sorting</a><a href="indices.html">All indexes</a></nav></aside></div>
+</main>
+<footer><div class="shell footer-main"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">S</span><span>Moodle <strong>Slow Queries</strong></span></a><p>Slow query diagnostics and database optimizations for Moodle.</p><div><a href="https://github.com/EduardoKrausME/moodle-local_slow_queries">Open source ↗</a><a href="../privacy.html">Privacy</a><a href="https://eduardokraus.com/contato">Contact ↗</a></div></div><div class="shell footer-bottom"><span>© 2026 Eduardo Kraus · Slow Queries</span><span>Moodle™ is a registered trademark. Independent project.</span></div></footer>
+<script src="../../script.js"></script>
+</body>
+</html>

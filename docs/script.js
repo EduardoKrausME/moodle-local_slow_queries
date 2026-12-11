@@ -29,6 +29,9 @@
     const nav = document.querySelector('.site-header nav');
     const headerActions = document.querySelector('.header-actions');
     const themeKey = 'slow-queries-theme';
+    const portuguese = root.lang.toLowerCase().startsWith('pt');
+    const themeLabel = dark => portuguese ? (dark ? 'Ativar modo claro' : 'Ativar modo escuro') : (dark ? 'Switch to light mode' : 'Switch to dark mode');
+    const menuLabel = open => portuguese ? (open ? 'Fechar menu' : 'Abrir menu') : (open ? 'Close menu' : 'Open menu');
 
     const preferredTheme = () => (
         window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
@@ -40,8 +43,8 @@
         if (!button) return;
         const dark = currentTheme() === 'dark';
         button.innerHTML = '<span aria-hidden="true">' + (dark ? '☀' : '☾') + '</span>';
-        button.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
-        button.setAttribute('title', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
+        button.setAttribute('aria-label', themeLabel(dark));
+        button.setAttribute('title', themeLabel(dark));
         button.setAttribute('aria-pressed', dark ? 'true' : 'false');
     };
 
@@ -81,6 +84,7 @@
         body.classList.toggle('menu-open', open);
         menu.setAttribute('aria-expanded', open ? 'true' : 'false');
         menu.textContent = open ? '×' : '☰';
+        menu.setAttribute('aria-label', menuLabel(open));
     });
 
     const mdlMenu = nav?.querySelector('.plugin-nav');
@@ -98,7 +102,10 @@
         if (mdlMenu) mdlMenu.open = false;
         body.classList.remove('menu-open');
         menu?.setAttribute('aria-expanded', 'false');
-        if (menu) menu.textContent = '☰';
+        if (menu) {
+            menu.textContent = '☰';
+            menu.setAttribute('aria-label', menuLabel(false));
+        }
     }));
 
     document.querySelectorAll('a[href^="#"]').forEach(a => {
