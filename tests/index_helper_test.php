@@ -56,6 +56,29 @@ final class index_helper_test extends advanced_testcase {
     }
 
     /**
+     * Tracker references are emitted immediately as independent plain-text CLI messages.
+     *
+     * @return void
+     */
+    public function test_tracker_issue_notifications_are_independent(): void {
+        $first = (object)[
+            "context" => "First tracker context",
+            "issue" => "MDL-87790 (https://moodle.atlassian.net/browse/MDL-87790)",
+        ];
+        $second = (object)[
+            "context" => "Second tracker context",
+            "issue" => "MDL-87788 (https://moodle.atlassian.net/browse/MDL-87788)",
+        ];
+        $this->expectOutputString(
+            get_string("index_tracker_issue", "local_slow_queries", $first) . "\n" .
+            get_string("index_tracker_issue", "local_slow_queries", $second) . "\n"
+        );
+
+        mdl_index_helper::mtrace_tracker_issue("MDL-87790", $first->context);
+        mdl_index_helper::mtrace_tracker_issue("MDL-87788", $second->context);
+    }
+
+    /**
      * Both created and pre-existing indexes must remain absent after manual removal.
      * @return void
      */
@@ -82,13 +105,9 @@ final class index_helper_test extends advanced_testcase {
             $this->assertFalse(get_config("local_slow_queries", $createdkey));
             $this->assertFalse(get_config("local_slow_queries", $existingkey));
 
-            mdl_index_helper::mtrace_tracker_issue("MDL-87790", "Test index creation");
-            ob_start();
-            try {
-                mdl_index_helper::ensure_index($tablename, ["userid"]);
-            } finally {
-                ob_end_clean();
-            }
+            $a = (object)["tablename" => $tablename, "columns" => "userid"];
+            $this->expectOutputString(get_string("index_created", "local_slow_queries", $a) . "\n");
+            mdl_index_helper::ensure_index($tablename, ["userid"]);
             mdl_index_helper::ensure_index($tablename, ["timemodified"]);
 
             $this->assertTrue($dbman->index_exists($table, $created));

@@ -35,38 +35,53 @@ use local_slow_queries\service\mdl_index_helper;
  */
 function xmldb_local_slow_queries_upgrade(int $oldversion): bool {
     // MDL-87790.
-    mdl_index_helper::mtrace_tracker_issue("MDL-87790", "Global Search indexing very slow");
-    mdl_index_helper::ensure_index('page', ['timemodified']);
+    mdl_index_helper::mtrace_tracker_issue(
+        "MDL-87790",
+        get_string("index_tracker_mdl_87790", "local_slow_queries")
+    );
+    mdl_index_helper::ensure_index("page", ["timemodified"]);
 
     // MDL-87788.
-    mdl_index_helper::mtrace_tracker_issue("MDL-87788", "Optimize completion aggregation query");
-    mdl_index_helper::ensure_index('course_completions', ['reaggregate', 'timecompleted', 'course', 'userid']);
+    mdl_index_helper::mtrace_tracker_issue(
+        "MDL-87788",
+        get_string("index_tracker_mdl_87788", "local_slow_queries")
+    );
+    mdl_index_helper::ensure_index("course_completions", ["reaggregate", "timecompleted", "course", "userid"]);
 
     // MDL-87650.
-    mdl_index_helper::mtrace_tracker_issue("MDL-87650", "Forum report took Moodle down");
-    mdl_index_helper::ensure_index('logstore_standard_log', ['anonymous', 'userid']);
+    mdl_index_helper::mtrace_tracker_issue(
+        "MDL-87650",
+        get_string("index_tracker_mdl_87650", "local_slow_queries")
+    );
+    mdl_index_helper::ensure_index("logstore_standard_log", ["anonymous", "userid"]);
 
     // MDL-87652.
-    mdl_index_helper::mtrace_tracker_issue("MDL-87652", "Extremely slow queries");
-    mdl_index_helper::ensure_index('role_assignments', ['contextid', 'userid']);
+    mdl_index_helper::mtrace_tracker_issue(
+        "MDL-87652",
+        get_string("index_tracker_mdl_87652", "local_slow_queries")
+    );
+    mdl_index_helper::ensure_index("role_assignments", ["contextid", "userid"]);
 
-    mdl_index_helper::ensure_index('grade_grades', ['itemid', 'userid', 'finalgrade']);
+    mdl_index_helper::ensure_index("grade_grades", ["itemid", "userid", "finalgrade"]);
 
-    mdl_index_helper::ensure_index('grade_items', ['courseid', 'itemtype']);
-    mdl_index_helper::ensure_index('grade_items', ['courseid', 'timemodified']);
+    mdl_index_helper::ensure_index("grade_items", ["courseid", "itemtype"]);
+    mdl_index_helper::ensure_index("grade_items", ["courseid", "timemodified"]);
 
-    mdl_index_helper::ensure_index('course_completion_criteria', ['criteriatype', 'course']);
+    mdl_index_helper::ensure_index("course_completion_criteria", ["criteriatype", "course"]);
 
-    mdl_index_helper::ensure_index('course_completion_crit_compl', ['criteriaid', 'userid']);
+    mdl_index_helper::ensure_index("course_completion_crit_compl", ["criteriaid", "userid"]);
 
     // MDL-90948.
     mdl_index_helper::mtrace_tracker_issue(
         "MDL-90948",
-        "Improve the scalability of activity-based course completion criteria processing"
+        get_string("index_tracker_mdl_90948", "local_slow_queries")
     );
 
     // MDL-87670.
-    mdl_index_helper::mtrace_tracker_issue("MDL-87670", "Forum performance");
+    mdl_index_helper::mtrace_tracker_issue(
+        "MDL-87670",
+        get_string("index_tracker_mdl_87670", "local_slow_queries")
+    );
 
     return true;
 }

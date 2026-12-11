@@ -27,6 +27,7 @@ namespace local_slow_queries\service;
 use coding_exception;
 use core\output\notification;
 use ddl_exception;
+use html_writer;
 use xmldb_index;
 use xmldb_table;
 
@@ -34,18 +35,19 @@ use xmldb_table;
  * Simple helper to secure indexes via XMLDB.
  */
 class mdl_index_helper {
-    /** @var string */
-    public static string $message;
-
     /**
      * Prints a short reference to a Moodle Tracker issue during upgrades.
      *
      * @param string $issuekey Issue key, e.g. "MDL-87790".
-     * @param string $context Optional context prefix to explain why the issue is referenced.
+     * @param string $context Description of why the issue is referenced.
      */
     public static function mtrace_tracker_issue(string $issuekey, string $context): void {
-        $url = "https://moodle.atlassian.net/browse/{$issuekey}";
-        self::$message = "{$context} See {$issuekey} for details: <a href='{$url}' target='_blank'>{$issuekey}</a>";
+        $url = "https://moodle.atlassian.net/browse/" . rawurlencode($issuekey);
+        $a = (object)[
+            "context" => CLI_SCRIPT ? $context : s($context),
+            "issue" => CLI_SCRIPT ? "{$issuekey} ({$url})" : html_writer::link($url, s($issuekey)),
+        ];
+        self::notify(get_string("index_tracker_issue", "local_slow_queries", $a));
     }
 
     /**
@@ -57,7 +59,7 @@ class mdl_index_helper {
      * @throws coding_exception
      */
     public static function ensure_index(string $tablename, array $columns): void {
-        global $DB, $OUTPUT;
+        global $DB;
 
         // Use the logical definition, independent of database prefix and generated index name.
         $configkey = "index_processed_" . hash("sha256", $tablename . ":" . implode(",", $columns));
@@ -84,7 +86,27 @@ class mdl_index_helper {
         // Record only after successful DDL, so a failed creation can be retried.
         set_config($configkey, "created", "local_slow_queries");
 
-        $notification = new notification(self::$message, notification::NOTIFY_INFO);
+        $a = (object)[
+            "tablename" => CLI_SCRIPT ? $tablename : s($tablename),
+            "columns" => CLI_SCRIPT ? implode(", ", $columns) : s(implode(", ", $columns)),
+        ];
+        self::notify(get_string("index_created", "local_slow_queries", $a));
+    }
+
+    /**
+     * Display an informational message in the current execution environment.
+     *
+     * @param string $message Localized notification text.
+     */
+    private static function notify(string $message): void {
+        global $OUTPUT;
+
+        if (CLI_SCRIPT) {
+            mtrace($message);
+            return;
+        }
+
+        $notification = new notification($message, notification::NOTIFY_INFO);
         $notification->set_show_closebutton();
         echo $OUTPUT->render($notification);
     }
