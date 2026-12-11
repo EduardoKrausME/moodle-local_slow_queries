@@ -49,7 +49,7 @@ class mdl_index_helper {
     }
 
     /**
-     * It ensures that an index exists, and if it doesn't, it creates one.
+     * Process an index once, respecting subsequent manual removal.
      *
      * @param string $tablename Table name WITHOUT prefix (e.g., 'page')
      * @param string[] $columns Index columns
@@ -58,6 +58,12 @@ class mdl_index_helper {
      */
     public static function ensure_index(string $tablename, array $columns): void {
         global $DB, $OUTPUT;
+
+        // Use the logical definition, independent of database prefix and generated index name.
+        $configkey = "index_processed_" . hash("sha256", $tablename . ":" . implode(",", $columns));
+        if (get_config("local_slow_queries", $configkey) !== false) {
+            return;
+        }
 
         $table = new xmldb_table($tablename);
         $index = new xmldb_index(self::make_name($columns), XMLDB_INDEX_NOTUNIQUE, $columns);
@@ -68,12 +74,19 @@ class mdl_index_helper {
         if (!$dbman->table_exists($table)) {
             return;
         }
-        if (!$dbman->index_exists($table, $index)) {
-            $dbman->add_index($table, $index);
-            $notification = new notification(self::$message, notification::NOTIFY_INFO);
-            $notification->set_show_closebutton();
-            echo $OUTPUT->render($notification);
+        if ($dbman->index_exists($table, $index)) {
+            // Do not claim ownership of an index that already exists.
+            set_config($configkey, "existing", "local_slow_queries");
+            return;
         }
+
+        $dbman->add_index($table, $index);
+        // Record only after successful DDL, so a failed creation can be retried.
+        set_config($configkey, "created", "local_slow_queries");
+
+        $notification = new notification(self::$message, notification::NOTIFY_INFO);
+        $notification->set_show_closebutton();
+        echo $OUTPUT->render($notification);
     }
 
     /**

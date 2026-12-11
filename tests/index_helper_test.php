@@ -26,6 +26,7 @@ namespace local_slow_queries;
 
 use advanced_testcase;
 use local_slow_queries\service\mdl_index_helper;
+use xmldb_index;
 use xmldb_table;
 
 /**
@@ -50,5 +51,60 @@ final class index_helper_test extends advanced_testcase {
         mdl_index_helper::ensure_index("slowqueries_absent", ["userid", "timemodified"]);
 
         $this->assertFalse($DB->get_manager()->table_exists($table));
+        $configkey = "index_processed_" . hash("sha256", "slowqueries_absent:userid,timemodified");
+        $this->assertFalse(get_config("local_slow_queries", $configkey));
+    }
+
+    /**
+     * Both created and pre-existing indexes must remain absent after manual removal.
+     * @return void
+     */
+    public function test_processed_indexes_are_not_recreated(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $dbman = $DB->get_manager();
+        $tablename = "slowqueries_idx_test";
+        $table = new xmldb_table($tablename);
+        $table->add_field("id", XMLDB_TYPE_INTEGER, "10", null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field("userid", XMLDB_TYPE_INTEGER, "10", null, XMLDB_NOTNULL);
+        $table->add_field("timemodified", XMLDB_TYPE_INTEGER, "10", null, XMLDB_NOTNULL);
+        $table->add_key("primary", XMLDB_KEY_PRIMARY, ["id"]);
+
+        $created = new xmldb_index("userid", XMLDB_INDEX_NOTUNIQUE, ["userid"]);
+        $existing = new xmldb_index("timemodified", XMLDB_INDEX_NOTUNIQUE, ["timemodified"]);
+        $createdkey = "index_processed_" . hash("sha256", $tablename . ":userid");
+        $existingkey = "index_processed_" . hash("sha256", $tablename . ":timemodified");
+
+        $dbman->create_table($table);
+        try {
+            $dbman->add_index($table, $existing);
+            $this->assertFalse(get_config("local_slow_queries", $createdkey));
+            $this->assertFalse(get_config("local_slow_queries", $existingkey));
+
+            mdl_index_helper::mtrace_tracker_issue("MDL-87790", "Test index creation");
+            ob_start();
+            try {
+                mdl_index_helper::ensure_index($tablename, ["userid"]);
+            } finally {
+                ob_end_clean();
+            }
+            mdl_index_helper::ensure_index($tablename, ["timemodified"]);
+
+            $this->assertTrue($dbman->index_exists($table, $created));
+            $this->assertTrue($dbman->index_exists($table, $existing));
+            $this->assertSame("created", get_config("local_slow_queries", $createdkey));
+            $this->assertSame("existing", get_config("local_slow_queries", $existingkey));
+
+            $dbman->drop_index($table, $created);
+            $dbman->drop_index($table, $existing);
+            mdl_index_helper::ensure_index($tablename, ["userid"]);
+            mdl_index_helper::ensure_index($tablename, ["timemodified"]);
+
+            $this->assertFalse($dbman->index_exists($table, $created));
+            $this->assertFalse($dbman->index_exists($table, $existing));
+        } finally {
+            $dbman->drop_table($table);
+        }
     }
 }
