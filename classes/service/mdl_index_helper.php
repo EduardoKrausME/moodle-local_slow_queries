@@ -55,16 +55,17 @@ class mdl_index_helper {
      *
      * @param string $tablename Table name WITHOUT prefix (e.g., 'page')
      * @param string[] $columns Index columns
+     * @return bool True if processed, false if the table is not available yet.
      * @throws ddl_exception
      * @throws coding_exception
      */
-    public static function ensure_index(string $tablename, array $columns): void {
+    public static function ensure_index(string $tablename, array $columns): bool {
         global $DB;
 
         // Use the logical definition, independent of database prefix and generated index name.
         $configkey = "index_processed_" . hash("sha256", $tablename . ":" . implode(",", $columns));
         if (get_config("local_slow_queries", $configkey) !== false) {
-            return;
+            return true;
         }
 
         $table = new xmldb_table($tablename);
@@ -74,12 +75,12 @@ class mdl_index_helper {
         // Some core plugin tables, such as logstore_standard_log, are installed later.
         // Skip indexes on absent tables so a fresh Moodle installation can complete.
         if (!$dbman->table_exists($table)) {
-            return;
+            return false;
         }
         if ($dbman->index_exists($table, $index)) {
             // Do not claim ownership of an index that already exists.
             set_config($configkey, "existing", "local_slow_queries");
-            return;
+            return true;
         }
 
         $dbman->add_index($table, $index);
@@ -91,6 +92,8 @@ class mdl_index_helper {
             "columns" => CLI_SCRIPT ? implode(", ", $columns) : s(implode(", ", $columns)),
         ];
         self::notify(get_string("index_created", "local_slow_queries", $a));
+
+        return true;
     }
 
     /**

@@ -39,32 +39,36 @@ class mdl_index_installer {
      */
     public static function execute(): void {
         // MDL-87790.
-        mdl_index_helper::mtrace_tracker_issue(
+        self::execute_issue(
             "MDL-87790",
-            get_string("index_tracker_mdl_87790", "local_slow_queries")
+            get_string("index_tracker_mdl_87790", "local_slow_queries"),
+            "page",
+            ["timemodified"]
         );
-        mdl_index_helper::ensure_index("page", ["timemodified"]);
 
         // MDL-87788.
-        mdl_index_helper::mtrace_tracker_issue(
+        self::execute_issue(
             "MDL-87788",
-            get_string("index_tracker_mdl_87788", "local_slow_queries")
+            get_string("index_tracker_mdl_87788", "local_slow_queries"),
+            "course_completions",
+            ["reaggregate", "timecompleted", "course", "userid"]
         );
-        mdl_index_helper::ensure_index("course_completions", ["reaggregate", "timecompleted", "course", "userid"]);
 
         // MDL-87650.
-        mdl_index_helper::mtrace_tracker_issue(
+        self::execute_issue(
             "MDL-87650",
-            get_string("index_tracker_mdl_87650", "local_slow_queries")
+            get_string("index_tracker_mdl_87650", "local_slow_queries"),
+            "logstore_standard_log",
+            ["anonymous", "userid"]
         );
-        mdl_index_helper::ensure_index("logstore_standard_log", ["anonymous", "userid"]);
 
         // MDL-87652.
-        mdl_index_helper::mtrace_tracker_issue(
+        self::execute_issue(
             "MDL-87652",
-            get_string("index_tracker_mdl_87652", "local_slow_queries")
+            get_string("index_tracker_mdl_87652", "local_slow_queries"),
+            "role_assignments",
+            ["contextid", "userid"]
         );
-        mdl_index_helper::ensure_index("role_assignments", ["contextid", "userid"]);
 
         mdl_index_helper::ensure_index("grade_grades", ["itemid", "userid", "finalgrade"]);
 
@@ -76,15 +80,46 @@ class mdl_index_installer {
         mdl_index_helper::ensure_index("course_completion_crit_compl", ["criteriaid", "userid"]);
 
         // MDL-90948.
-        mdl_index_helper::mtrace_tracker_issue(
+        self::execute_issue(
             "MDL-90948",
             get_string("index_tracker_mdl_90948", "local_slow_queries")
         );
 
         // MDL-87670.
-        mdl_index_helper::mtrace_tracker_issue(
+        self::execute_issue(
             "MDL-87670",
             get_string("index_tracker_mdl_87670", "local_slow_queries")
         );
+    }
+
+    /**
+     * Process a Tracker issue once, including its optional recommended index.
+     *
+     * @param string $issuekey Moodle Tracker issue key.
+     * @param string $context Localized description of the issue.
+     * @param string|null $tablename Table name without prefix, if an index is required.
+     * @param string[] $columns Index columns in their original order.
+     * @throws coding_exception
+     * @throws ddl_exception
+     */
+    private static function execute_issue(
+        string $issuekey,
+        string $context,
+        ?string $tablename = null,
+        array $columns = []
+    ): void {
+        $configkey = strtolower(str_replace("-", "_", $issuekey));
+        if ((bool)get_config("local_slow_queries", $configkey)) {
+            return;
+        }
+
+        mdl_index_helper::mtrace_tracker_issue($issuekey, $context);
+
+        if ($tablename !== null && !mdl_index_helper::ensure_index($tablename, $columns)) {
+            // The target table is not available yet. Retry on the next install or upgrade.
+            return;
+        }
+
+        set_config($configkey, 1, "local_slow_queries");
     }
 }

@@ -48,7 +48,7 @@ final class index_helper_test extends advanced_testcase {
         $this->assertFalse($DB->get_manager()->table_exists($table));
 
         // The logstore plugin table does not exist yet during the local plugin install hook.
-        mdl_index_helper::ensure_index("slowqueries_absent", ["userid", "timemodified"]);
+        $this->assertFalse(mdl_index_helper::ensure_index("slowqueries_absent", ["userid", "timemodified"]));
 
         $this->assertFalse($DB->get_manager()->table_exists($table));
         $configkey = "index_processed_" . hash("sha256", "slowqueries_absent:userid,timemodified");
@@ -107,8 +107,8 @@ final class index_helper_test extends advanced_testcase {
 
             $a = (object)["tablename" => $tablename, "columns" => "userid"];
             $this->expectOutputString(get_string("index_created", "local_slow_queries", $a) . "\n");
-            mdl_index_helper::ensure_index($tablename, ["userid"]);
-            mdl_index_helper::ensure_index($tablename, ["timemodified"]);
+            $this->assertTrue(mdl_index_helper::ensure_index($tablename, ["userid"]));
+            $this->assertTrue(mdl_index_helper::ensure_index($tablename, ["timemodified"]));
 
             $this->assertTrue($dbman->index_exists($table, $created));
             $this->assertTrue($dbman->index_exists($table, $existing));
@@ -117,8 +117,8 @@ final class index_helper_test extends advanced_testcase {
 
             $dbman->drop_index($table, $created);
             $dbman->drop_index($table, $existing);
-            mdl_index_helper::ensure_index($tablename, ["userid"]);
-            mdl_index_helper::ensure_index($tablename, ["timemodified"]);
+            $this->assertTrue(mdl_index_helper::ensure_index($tablename, ["userid"]));
+            $this->assertTrue(mdl_index_helper::ensure_index($tablename, ["timemodified"]));
 
             $this->assertFalse($dbman->index_exists($table, $created));
             $this->assertFalse($dbman->index_exists($table, $existing));
