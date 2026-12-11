@@ -22,15 +22,16 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_slow_queries\service\mdl_index_installer;
+
 /**
  * Post-install hook for local_slow_queries.
  *
- * It sets sensible defaults and ensures helpful indexes exist on {log_queries}.
+ * Applies recommended database indexes.
  *
  * @throws coding_exception
  * @throws ddl_exception
  */
 function xmldb_local_slow_queries_install(): void {
-    require_once(__DIR__ . "/upgrade.php");
-    xmldb_local_slow_queries_upgrade(0);
+    mdl_index_installer::execute();
 }
